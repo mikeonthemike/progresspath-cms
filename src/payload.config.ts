@@ -13,6 +13,7 @@ import { Authors } from './collections/Authors'
 import { Help } from './collections/Help'
 import { FAQs } from './collections/FAQs'
 import { Blog } from './collections/Blog'
+import { Email } from './collections/Email'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -24,7 +25,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media, Authors, Help, FAQs, Blog],
+  collections: [Users, Media, Authors, Help, FAQs, Blog, Email],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

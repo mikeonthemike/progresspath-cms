@@ -70,8 +70,42 @@ export const Help: CollectionConfig = {
       hasMany: true,
     },
     {
+      name: 'status',
+      type: 'select',
+      required: true,
+      defaultValue: 'draft',
+      options: [
+        {
+          label: 'Draft',
+          value: 'draft',
+        },
+        {
+          label: 'Scheduled',
+          value: 'scheduled',
+        },
+        {
+          label: 'Published',
+          value: 'published',
+        },
+      ],
+    },
+    {
+      name: 'publishDate',
+      type: 'date',
+      admin: {
+        description: 'Scheduled date and time for publishing',
+        date: {
+          pickerAppearance: 'dayAndTime',
+        },
+      },
+    },
+    {
       name: 'publishedAt',
       type: 'date',
+      admin: {
+        description: 'Automatically set when content is published',
+        readOnly: true,
+      },
     },
   ],
 }

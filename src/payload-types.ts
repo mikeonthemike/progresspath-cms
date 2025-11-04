@@ -73,6 +73,7 @@ export interface Config {
     help: Help;
     faqs: Faq;
     blog: Blog;
+    email: Email;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -86,6 +87,7 @@ export interface Config {
     help: HelpSelect<false> | HelpSelect<true>;
     faqs: FaqsSelect<false> | FaqsSelect<true>;
     blog: BlogSelect<false> | BlogSelect<true>;
+    email: EmailSelect<false> | EmailSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -211,6 +213,14 @@ export interface Help {
     | null;
   order?: number | null;
   relatedArticles?: (number | Help)[] | null;
+  status: 'draft' | 'scheduled' | 'published';
+  /**
+   * Scheduled date and time for publishing
+   */
+  publishDate?: string | null;
+  /**
+   * Automatically set when content is published
+   */
   publishedAt?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -276,12 +286,100 @@ export interface Blog {
         id?: string | null;
       }[]
     | null;
-  status: 'draft' | 'published';
+  status: 'draft' | 'edit' | 'ready' | 'scheduled' | 'published';
+  /**
+   * Scheduled date and time for publishing
+   */
+  publishDate?: string | null;
+  /**
+   * Automatically set when content is published
+   */
   publishedAt?: string | null;
+  /**
+   * Send this blog post as a newsletter email when published
+   */
+  sendEmail?: boolean | null;
+  /**
+   * Email subject line for newsletter
+   */
+  emailSubject?: string | null;
+  /**
+   * Email body content (HTML) for newsletter
+   */
+  emailBody?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   seo?: {
     metaTitle?: string | null;
     metaDescription?: string | null;
   };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "email".
+ */
+export interface Email {
+  id: number;
+  /**
+   * Email name/identifier for internal reference
+   */
+  title: string;
+  /**
+   * Type of transactional email
+   */
+  emailType: 'onboarding' | 'weekly-status';
+  /**
+   * Email subject line
+   */
+  subject: string;
+  /**
+   * Email body content (HTML)
+   */
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * Email status in the workflow
+   */
+  status: 'draft' | 'scheduled' | 'sent';
+  /**
+   * Scheduled date and time for sending the email
+   */
+  scheduledAt?: string | null;
+  /**
+   * Automatically set when email is sent
+   */
+  sentAt?: string | null;
+  /**
+   * Optional: Filter for recipient segments (future enhancement). For now, leave empty or add notes about target audience.
+   */
+  recipientFilter?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -332,6 +430,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'blog';
         value: number | Blog;
+      } | null)
+    | ({
+        relationTo: 'email';
+        value: number | Email;
       } | null)
     | ({
         relationTo: 'payload-kv';
@@ -448,6 +550,8 @@ export interface HelpSelect<T extends boolean = true> {
       };
   order?: T;
   relatedArticles?: T;
+  status?: T;
+  publishDate?: T;
   publishedAt?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -484,13 +588,33 @@ export interface BlogSelect<T extends boolean = true> {
         id?: T;
       };
   status?: T;
+  publishDate?: T;
   publishedAt?: T;
+  sendEmail?: T;
+  emailSubject?: T;
+  emailBody?: T;
   seo?:
     | T
     | {
         metaTitle?: T;
         metaDescription?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "email_select".
+ */
+export interface EmailSelect<T extends boolean = true> {
+  title?: T;
+  emailType?: T;
+  subject?: T;
+  body?: T;
+  status?: T;
+  scheduledAt?: T;
+  sentAt?: T;
+  recipientFilter?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -61,14 +61,64 @@ export const Blog: CollectionConfig = {
           value: 'draft',
         },
         {
+          label: 'Edit',
+          value: 'edit',
+        },
+        {
+          label: 'Ready',
+          value: 'ready',
+        },
+        {
+          label: 'Scheduled',
+          value: 'scheduled',
+        },
+        {
           label: 'Published',
           value: 'published',
         },
       ],
     },
     {
+      name: 'publishDate',
+      type: 'date',
+      admin: {
+        description: 'Scheduled date and time for publishing',
+        date: {
+          pickerAppearance: 'dayAndTime',
+        },
+      },
+    },
+    {
       name: 'publishedAt',
       type: 'date',
+      admin: {
+        description: 'Automatically set when content is published',
+        readOnly: true,
+      },
+    },
+    {
+      name: 'sendEmail',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        description: 'Send this blog post as a newsletter email when published',
+      },
+    },
+    {
+      name: 'emailSubject',
+      type: 'text',
+      admin: {
+        condition: (data) => data.sendEmail === true,
+        description: 'Email subject line for newsletter',
+      },
+    },
+    {
+      name: 'emailBody',
+      type: 'richText',
+      admin: {
+        condition: (data) => data.sendEmail === true,
+        description: 'Email body content (HTML) for newsletter',
+      },
     },
     {
       name: 'seo',
