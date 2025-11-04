@@ -44,10 +44,10 @@ export default buildConfig({
     s3Storage({
       collections: {
         media: {
-          bucket: process.env.CLOUDFLARE_R2_BUCKET || '',
           prefix: 'media',
         },
       },
+      bucket: process.env.CLOUDFLARE_R2_BUCKET || '',
       config: {
         endpoint: process.env.CLOUDFLARE_R2_ENDPOINT || '',
         credentials: {
