@@ -76,10 +76,39 @@ export const AIDraftGenerator: React.FC<AIDraftGeneratorProps> = ({
         }),
       })
 
-      const data = await response.json()
-
+      // Check if response has content before parsing
       if (!response.ok) {
-        throw new Error(data.message || data.error || 'Failed to generate draft')
+        // Try to get error message, but handle empty responses
+        let errorMessage = `HTTP ${response.status}: ${response.statusText || 'Unknown error'}`
+        try {
+          const errorText = await response.text()
+          if (errorText && errorText.trim().length > 0) {
+            const errorData = JSON.parse(errorText)
+            errorMessage = errorData.message || errorData.error || errorMessage
+          }
+        } catch {
+          // If response is empty or not JSON, use status text
+          // This handles cases where the server crashes before sending a response
+        }
+        throw new Error(errorMessage)
+      }
+
+      // Check if response has content
+      const text = await response.text()
+      if (!text || text.trim().length === 0) {
+        throw new Error(
+          'Empty response from server. This may be due to a database connection issue. Please try again or check server logs.',
+        )
+      }
+
+      // Parse JSON response
+      let data
+      try {
+        data = JSON.parse(text)
+      } catch (parseError) {
+        throw new Error(
+          `Invalid JSON response from server: ${parseError instanceof Error ? parseError.message : 'Unknown error'}. Response: ${text.substring(0, 200)}`,
+        )
       }
 
       if (data.success && data.content) {

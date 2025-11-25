@@ -6,8 +6,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
+import { getPayloadInstance } from '@/utils/payloadInstance'
 import { generateContentDraft } from '@/utils/aiService'
 
 // Supported collections
@@ -30,10 +29,23 @@ type SupportedCollection = typeof SUPPORTED_COLLECTIONS[number]
  */
 export async function POST(request: NextRequest) {
   try {
-    // Get Payload instance
-    const payload = await getPayload({
-      config: configPromise,
-    })
+    // Get Payload instance (singleton to prevent connection pool exhaustion)
+    let payload
+    try {
+      payload = await getPayloadInstance()
+    } catch (payloadError) {
+      console.error('Error initializing Payload:', payloadError)
+      return NextResponse.json(
+        {
+          error: 'Database connection error',
+          message:
+            payloadError instanceof Error
+              ? payloadError.message
+              : 'Failed to connect to database. Please check your database connection pool.',
+        },
+        { status: 503 }
+      )
+    }
 
     // Parse request body
     const body = await request.json()

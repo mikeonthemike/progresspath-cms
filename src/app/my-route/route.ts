@@ -1,10 +1,8 @@
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import { getPayloadInstance } from '@/utils/payloadInstance'
 
 export const GET = async (request: Request) => {
-  const payload = await getPayload({
-    config: configPromise,
-  })
+  // Use singleton pattern to prevent connection pool exhaustion
+  const payload = await getPayloadInstance()
 
   return Response.json({
     message: 'This is an example of a custom route.',
