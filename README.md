@@ -82,7 +82,14 @@ Media uploads stored in Cloudflare R2:
    Create a `.env` file in the root directory with the following variables:
    ```env
    # Database
+   # For serverless (Vercel): Use Supabase transaction pooler (port 6543)
+   # DATABASE_URI=postgresql://user:password@host:6543/database?pgbouncer=true&search_path=cms
+   # For traditional servers: Use direct connection (port 5432)
+   # DATABASE_URI=postgresql://user:password@host:5432/database?search_path=cms
    DATABASE_URI=postgres://user:password@host:port/database?search_path=cms
+   
+   # Optional: Database connection pool settings (defaults shown)
+   # DB_POOL_MAX=2  # Max connections per serverless function instance (default: 2)
    
    # Payload CMS
    PAYLOAD_SECRET=your-payload-secret-here

@@ -34,14 +34,17 @@ export default buildConfig({
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URI || '',
-      // Connection pool configuration to prevent exhaustion
-      // For serverless environments (like Vercel), keep max connections low
-      // The singleton pattern in utils/payloadInstance.ts ensures we reuse connections
-      max: parseInt(process.env.DB_POOL_MAX || '10', 10), // Default to 10, adjust based on your Supabase plan
-      idleTimeoutMillis: 30000, // Close idle clients after 30 seconds
-      connectionTimeoutMillis: 10000, // Timeout after 10 seconds if connection can't be established
+      // Connection pool configuration optimized for serverless environments
+      // For serverless (Vercel/Lambda), each function instance should use minimal connections
+      max: parseInt(process.env.DB_POOL_MAX || '2', 10), // Default to 2 for serverless, increase for traditional servers
+      idleTimeoutMillis: 20000, // Close idle clients after 20 seconds (shorter for serverless)
+      connectionTimeoutMillis: 30000, // Increased to 30 seconds for serverless cold starts
+      // Allow pool to create connections immediately on startup
+      allowExitOnIdle: false,
       // Note: For schema separation, ensure DATABASE_URI includes ?search_path=cms
-      // or configure the schema in the connection string. Auth tables will remain in public schema.
+      // For Supabase serverless, use transaction pooler (port 6543) with ?pgbouncer=true
+      // Example: postgresql://user:pass@host:6543/db?pgbouncer=true&search_path=cms
+      // TCP keep-alive is handled automatically by the underlying pg library
     },
     schemaName: 'cms',
   }),
