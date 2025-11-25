@@ -35,15 +35,17 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URI || '',
       // Connection pool configuration optimized for serverless environments
-      // For serverless (Vercel/Lambda), each function instance should use minimal connections
-      max: parseInt(process.env.DB_POOL_MAX || '2', 10), // Default to 2 for serverless, increase for traditional servers
-      idleTimeoutMillis: 20000, // Close idle clients after 20 seconds (shorter for serverless)
-      connectionTimeoutMillis: 30000, // Increased to 30 seconds for serverless cold starts
+      // For serverless (Vercel/Lambda), use minimal connections per function instance
+      max: parseInt(process.env.DB_POOL_MAX || '1', 10), // Default to 1 for serverless (one connection per function)
+      idleTimeoutMillis: 10000, // Close idle clients after 10 seconds (very short for serverless)
+      connectionTimeoutMillis: 20000, // 20 seconds timeout for connection establishment
       // Allow pool to create connections immediately on startup
       allowExitOnIdle: false,
       // Note: For schema separation, ensure DATABASE_URI includes ?search_path=cms
       // For Supabase serverless, use transaction pooler (port 6543) with ?pgbouncer=true
       // Example: postgresql://user:pass@host:6543/db?pgbouncer=true&search_path=cms
+      // IMPORTANT: Verify your DATABASE_URI uses port 6543 (transaction pooler) not 5432 (direct)
+      // The transaction pooler supports many more concurrent connections in serverless environments
       // TCP keep-alive is handled automatically by the underlying pg library
     },
     schemaName: 'cms',

@@ -89,7 +89,9 @@ Media uploads stored in Cloudflare R2:
    DATABASE_URI=postgres://user:password@host:port/database?search_path=cms
    
    # Optional: Database connection pool settings (defaults shown)
-   # DB_POOL_MAX=2  # Max connections per serverless function instance (default: 2)
+   # DB_POOL_MAX=1  # Max connections per serverless function instance (default: 1)
+   
+   # See docs/DATABASE_CONNECTION.md for detailed connection configuration guide
    
    # Payload CMS
    PAYLOAD_SECRET=your-payload-secret-here
