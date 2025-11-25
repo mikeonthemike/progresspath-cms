@@ -1,6 +1,6 @@
 /**
  * AI Service
- * 
+ *
  * Wrapper around Anthropic Claude API for generating content drafts.
  * Supports different collection types with collection-specific prompts.
  */
@@ -30,7 +30,7 @@ export interface ContentDraftResult {
 
 /**
  * Generate content draft using Anthropic Claude
- * 
+ *
  * @param title - Source title (e.g., from Linear issue)
  * @param description - Source description (e.g., from Linear issue)
  * @param collectionSlug - Target collection slug (blog, help, faqs, email)
@@ -39,7 +39,7 @@ export interface ContentDraftResult {
 export async function generateContentDraft(
   title: string,
   description: string,
-  collectionSlug: string
+  collectionSlug: string,
 ): Promise<ContentDraftResult> {
   if (!process.env.ANTHROPIC_API_KEY) {
     throw new Error('ANTHROPIC_API_KEY environment variable is not set')
@@ -110,9 +110,9 @@ export async function generateContentDraft(
 function getPromptForCollection(
   collectionSlug: string,
   title: string,
-  description: string
+  description: string,
 ): string {
-  const baseContext = `You are a content writer for ProgressPath, a platform focused on helping parents understand and support their children's development. Write in a warm, informative, and supportive tone that empowers parents.`
+  const baseContext = `You are a content writer for Progresspath, a platform to help primary school children improve their core skills (reading, writing, arithmetic, spelling). Along with this we have a focus on helping parents understand and support their children's development. Write in a warm, informative, and supportive tone that empowers parents.`
 
   switch (collectionSlug) {
     case 'blog': {
@@ -214,7 +214,7 @@ Return your response as JSON in this exact format:
 
 /**
  * Convert HTML string to Lexical rich text format
- * 
+ *
  * This is a simplified conversion. In production, you'd use a proper HTML-to-Lexical converter.
  * For now, we'll create a basic Lexical structure.
  */
@@ -257,6 +257,8 @@ function convertToLexicalRichText(html: string): any {
  * In production, use a proper HTML parser
  */
 function stripHtmlTags(html: string): string {
-  return html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim()
+  return html
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .trim()
 }
-
