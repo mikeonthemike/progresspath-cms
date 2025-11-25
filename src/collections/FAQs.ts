@@ -72,6 +72,40 @@ export const FAQs: CollectionConfig = {
         },
       ],
     },
+    {
+      name: 'generateFromAI',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        description: 'Enable AI draft generation from Linear issue or other source',
+      },
+    },
+    {
+      name: 'aiSourceTitle',
+      type: 'text',
+      admin: {
+        description: 'Source title (e.g., from Linear issue)',
+        condition: (data) => data.generateFromAI === true,
+      },
+    },
+    {
+      name: 'aiSourceDescription',
+      type: 'textarea',
+      admin: {
+        description: 'Source description (e.g., from Linear issue)',
+        condition: (data) => data.generateFromAI === true,
+      },
+    },
+    {
+      name: 'aiDraftGenerator',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: '@/components/admin/AIDraftGenerator#AIDraftGenerator',
+        },
+        condition: (data) => data.generateFromAI === true,
+      },
+    },
   ],
 }
 

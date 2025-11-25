@@ -222,6 +222,18 @@ export interface Help {
    * Automatically set when content is published
    */
   publishedAt?: string | null;
+  /**
+   * Enable AI draft generation from Linear issue or other source
+   */
+  generateFromAI?: boolean | null;
+  /**
+   * Source title (e.g., from Linear issue)
+   */
+  aiSourceTitle?: string | null;
+  /**
+   * Source description (e.g., from Linear issue)
+   */
+  aiSourceDescription?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -251,6 +263,18 @@ export interface Faq {
   order?: number | null;
   helpful?: number | null;
   visibleTo: 'all' | 'logged-in' | 'marketing-only';
+  /**
+   * Enable AI draft generation from Linear issue or other source
+   */
+  generateFromAI?: boolean | null;
+  /**
+   * Source title (e.g., from Linear issue)
+   */
+  aiSourceTitle?: string | null;
+  /**
+   * Source description (e.g., from Linear issue)
+   */
+  aiSourceDescription?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -325,6 +349,18 @@ export interface Blog {
     metaTitle?: string | null;
     metaDescription?: string | null;
   };
+  /**
+   * Enable AI draft generation from Linear issue or other source
+   */
+  generateFromAI?: boolean | null;
+  /**
+   * Source title (e.g., from Linear issue)
+   */
+  aiSourceTitle?: string | null;
+  /**
+   * Source description (e.g., from Linear issue)
+   */
+  aiSourceDescription?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -380,6 +416,18 @@ export interface Email {
    * Optional: Filter for recipient segments (future enhancement). For now, leave empty or add notes about target audience.
    */
   recipientFilter?: string | null;
+  /**
+   * Enable AI draft generation from Linear issue or other source
+   */
+  generateFromAI?: boolean | null;
+  /**
+   * Source title (e.g., from Linear issue)
+   */
+  aiSourceTitle?: string | null;
+  /**
+   * Source description (e.g., from Linear issue)
+   */
+  aiSourceDescription?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -553,6 +601,9 @@ export interface HelpSelect<T extends boolean = true> {
   status?: T;
   publishDate?: T;
   publishedAt?: T;
+  generateFromAI?: T;
+  aiSourceTitle?: T;
+  aiSourceDescription?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -567,6 +618,9 @@ export interface FaqsSelect<T extends boolean = true> {
   order?: T;
   helpful?: T;
   visibleTo?: T;
+  generateFromAI?: T;
+  aiSourceTitle?: T;
+  aiSourceDescription?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -599,6 +653,9 @@ export interface BlogSelect<T extends boolean = true> {
         metaTitle?: T;
         metaDescription?: T;
       };
+  generateFromAI?: T;
+  aiSourceTitle?: T;
+  aiSourceDescription?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -615,6 +672,9 @@ export interface EmailSelect<T extends boolean = true> {
   scheduledAt?: T;
   sentAt?: T;
   recipientFilter?: T;
+  generateFromAI?: T;
+  aiSourceTitle?: T;
+  aiSourceDescription?: T;
   updatedAt?: T;
   createdAt?: T;
 }

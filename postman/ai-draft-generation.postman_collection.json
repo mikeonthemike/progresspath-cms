@@ -1,0 +1,231 @@
+{
+  "info": {
+    "name": "AI Draft Generation",
+    "description": "Postman collection for testing the AI draft generation API endpoint",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/ai/generate-draft",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "ai", "generate-draft"]
+        },
+        "description": "Health check endpoint to verify the AI draft generation service is active"
+      },
+      "response": []
+    },
+    {
+      "name": "Generate Blog Draft",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "{{payloadSessionCookie}}",
+            "description": "Payload admin session cookie for authentication",
+            "disabled": true
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Understanding Child Development Milestones\",\n  \"description\": \"A comprehensive guide to help parents understand and track their child's developmental milestones from birth to age 5, including physical, cognitive, and social-emotional development.\",\n  \"collection\": \"blog\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/ai/generate-draft",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "ai", "generate-draft"]
+        },
+        "description": "Generate a blog post draft using AI from title and description"
+      },
+      "response": []
+    },
+    {
+      "name": "Generate Help Article Draft",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "{{payloadSessionCookie}}",
+            "description": "Payload admin session cookie for authentication",
+            "disabled": true
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"How to Set Up Your Child's Profile\",\n  \"description\": \"Step-by-step instructions for parents to create and configure their child's profile in the ProgressPath app, including adding milestones, setting preferences, and linking with family members.\",\n  \"collection\": \"help\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/ai/generate-draft",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "ai", "generate-draft"]
+        },
+        "description": "Generate a help article draft using AI from title and description"
+      },
+      "response": []
+    },
+    {
+      "name": "Generate FAQ Draft",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "{{payloadSessionCookie}}",
+            "description": "Payload admin session cookie for authentication",
+            "disabled": true
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"How do I track my child's developmental progress?\",\n  \"description\": \"Parents want to know how to monitor and track their child's development over time, including what milestones to look for, how to log progress, and how to get insights from the app.\",\n  \"collection\": \"faqs\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/ai/generate-draft",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "ai", "generate-draft"]
+        },
+        "description": "Generate an FAQ entry draft using AI from title and description"
+      },
+      "response": []
+    },
+    {
+      "name": "Generate Email Draft",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "{{payloadSessionCookie}}",
+            "description": "Payload admin session cookie for authentication",
+            "disabled": true
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Welcome to ProgressPath - Start Your Journey\",\n  \"description\": \"A welcome email for new users joining ProgressPath, introducing them to the platform, explaining key features, and guiding them through their first steps in tracking their child's development.\",\n  \"collection\": \"email\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/ai/generate-draft",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "ai", "generate-draft"]
+        },
+        "description": "Generate an email draft using AI from title and description"
+      },
+      "response": []
+    },
+    {
+      "name": "Generate Blog Draft (Error - Missing Fields)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Test Title\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/ai/generate-draft",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "ai", "generate-draft"]
+        },
+        "description": "Test error handling for missing required fields"
+      },
+      "response": []
+    },
+    {
+      "name": "Generate Draft (Error - Invalid Collection)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Test Title\",\n  \"description\": \"Test description\",\n  \"collection\": \"invalid-collection\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/ai/generate-draft",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "ai", "generate-draft"]
+        },
+        "description": "Test error handling for invalid collection type"
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "payloadSessionCookie",
+      "value": "",
+      "type": "string",
+      "description": "Payload admin session cookie - get this from browser after logging into admin panel"
+    }
+  ]
+}
+
+
+
