@@ -82,14 +82,20 @@ Media uploads stored in Cloudflare R2:
    Create a `.env` file in the root directory with the following variables:
    ```env
    # Database
-   # For serverless (Vercel): Use Supabase transaction pooler (port 6543)
-   # DATABASE_URI=postgresql://user:password@host:6543/database?pgbouncer=true&search_path=cms
-   # For traditional servers: Use direct connection (port 5432)
-   # DATABASE_URI=postgresql://user:password@host:5432/database?search_path=cms
-   DATABASE_URI=postgres://user:password@host:port/database?search_path=cms
+   # IMPORTANT: Use different connection strings for local vs production
+   # 
+   # LOCAL DEVELOPMENT: Use direct connection (port 5432)
+   # Get this from Supabase Dashboard → Settings → Database → Connection string → Direct connection
+   DATABASE_URI=postgresql://postgres.xxx:password@db.xxx.supabase.co:5432/postgres?search_path=cms
+   #
+   # PRODUCTION (Vercel): Use transaction pooler (port 6543)
+   # Get this from Supabase Dashboard → Settings → Database → Connection string → Transaction mode
+   # Set this in Vercel environment variables, NOT in .env file
+   # DATABASE_URI=postgresql://postgres.xxx:password@aws-0-region.pooler.supabase.com:6543/postgres?pgbouncer=true&search_path=cms
    
    # Optional: Database connection pool settings (defaults shown)
-   # DB_POOL_MAX=1  # Max connections per serverless function instance (default: 1)
+   # DB_POOL_MAX=10  # Local development (default: 10)
+   # DB_POOL_MAX=1   # Production/Vercel (default: 1)
    
    # See docs/DATABASE_CONNECTION.md for detailed connection configuration guide
    

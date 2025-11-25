@@ -34,18 +34,30 @@ export default buildConfig({
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URI || '',
-      // Connection pool configuration optimized for serverless environments
-      // For serverless (Vercel/Lambda), use minimal connections per function instance
-      max: parseInt(process.env.DB_POOL_MAX || '1', 10), // Default to 1 for serverless (one connection per function)
-      idleTimeoutMillis: 10000, // Close idle clients after 10 seconds (very short for serverless)
-      connectionTimeoutMillis: 20000, // 20 seconds timeout for connection establishment
+      // Connection pool configuration
+      // For local development: Use direct connection (port 5432), max can be higher
+      // For serverless (Vercel): Use transaction pooler (port 6543), max should be 1
+      max: parseInt(
+        process.env.DB_POOL_MAX ||
+          (process.env.VERCEL || process.env.NODE_ENV === 'production' ? '1' : '10'),
+        10,
+      ),
+      idleTimeoutMillis: 10000, // Close idle clients after 10 seconds
+      connectionTimeoutMillis:
+        process.env.VERCEL || process.env.NODE_ENV === 'production' ? 60000 : 30000, // Longer timeout for serverless
       // Allow pool to create connections immediately on startup
       allowExitOnIdle: false,
+      // SSL configuration for Supabase
+      // Production/Vercel requires SSL, local development may not
+      ssl:
+        process.env.VERCEL || process.env.NODE_ENV === 'production'
+          ? { rejectUnauthorized: false }
+          : false,
       // Note: For schema separation, ensure DATABASE_URI includes ?search_path=cms
-      // For Supabase serverless, use transaction pooler (port 6543) with ?pgbouncer=true
-      // Example: postgresql://user:pass@host:6543/db?pgbouncer=true&search_path=cms
-      // IMPORTANT: Verify your DATABASE_URI uses port 6543 (transaction pooler) not 5432 (direct)
-      // The transaction pooler supports many more concurrent connections in serverless environments
+      // LOCAL: Use direct connection (port 5432)
+      //   Example: postgresql://user:pass@db.xxx.supabase.co:5432/postgres?search_path=cms
+      // PRODUCTION: Use transaction pooler (port 6543) with ?pgbouncer=true
+      //   Example: postgresql://user:pass@aws-0-region.pooler.supabase.com:6543/postgres?pgbouncer=true&search_path=cms
       // TCP keep-alive is handled automatically by the underlying pg library
     },
     schemaName: 'cms',
