@@ -1,7 +1,18 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import * as Sentry from '@sentry/nextjs'
 
 export function middleware(request: NextRequest) {
+  // Add Sentry context for better error tracking (only in production)
+  if (process.env.NODE_ENV === 'production' && process.env.SENTRY_DSN) {
+    Sentry.setContext('request', {
+      url: request.url,
+      method: request.method,
+      pathname: request.nextUrl.pathname,
+      origin: request.headers.get('origin'),
+    })
+  }
+
   // Only apply CORS to API routes
   if (request.nextUrl.pathname.startsWith('/api/')) {
     const origin = request.headers.get('origin')

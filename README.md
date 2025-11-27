@@ -113,6 +113,11 @@ Media uploads stored in Cloudflare R2:
    CLOUDFLARE_R2_ENDPOINT=https://your-account-id.r2.cloudflarestorage.com
    CLOUDFLARE_R2_ACCESS_KEY_ID=your-access-key-id
    CLOUDFLARE_R2_SECRET_ACCESS_KEY=your-secret-access-key
+   
+   # Sentry Error Tracking (Production only)
+   # SENTRY_DSN=https://xxx@xxx.ingest.sentry.io/xxx
+   # SENTRY_ORG=your-org-slug
+   # SENTRY_PROJECT=your-project-slug
    ```
 
 3. **Database Setup**
@@ -169,6 +174,12 @@ All sensitive configuration is managed through environment variables. **Never co
    - Use least-privilege access: only grant necessary permissions
    - Store credentials securely in Vercel environment variables
 
+6. **Sentry Error Tracking**
+   - Sentry is only enabled in production environments (`NODE_ENV === 'production'`)
+   - Configure `SENTRY_DSN` in Vercel environment variables for production
+   - Optional: Set `SENTRY_ORG` and `SENTRY_PROJECT` for source map uploads
+   - Tracks errors in Payload admin UI, API routes, and middleware
+
 ### Environment Variable Reference
 
 | Variable | Required | Description |
@@ -181,6 +192,9 @@ All sensitive configuration is managed through environment variables. **Never co
 | `CLOUDFLARE_R2_ENDPOINT` | Yes | R2 endpoint URL |
 | `CLOUDFLARE_R2_ACCESS_KEY_ID` | Yes | R2 access key ID |
 | `CLOUDFLARE_R2_SECRET_ACCESS_KEY` | Yes | R2 secret access key |
+| `SENTRY_DSN` | No | Sentry DSN for error tracking (production only) |
+| `SENTRY_ORG` | No | Sentry organization slug (for source maps) |
+| `SENTRY_PROJECT` | No | Sentry project slug (for source maps) |
 
 ## API Access
 
