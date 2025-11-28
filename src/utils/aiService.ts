@@ -6,6 +6,14 @@
  */
 
 import Anthropic from '@anthropic-ai/sdk'
+import { createHeadlessEditor } from '@lexical/headless'
+import { $generateNodesFromDOM } from '@lexical/html'
+import { $getRoot } from 'lexical'
+import { HeadingNode, QuoteNode } from '@lexical/rich-text'
+import { ListItemNode, ListNode } from '@lexical/list'
+import { LinkNode } from '@lexical/link'
+import { CodeNode, CodeHighlightNode } from '@lexical/code'
+import { JSDOM } from 'jsdom'
 
 // Initialize Anthropic client
 const anthropic = new Anthropic({
@@ -126,7 +134,7 @@ Description: ${description}
 Please generate a complete blog post with the following structure:
 - title: A compelling, SEO-friendly blog post title
 - excerpt: A 2-3 sentence summary of the post (max 200 characters)
-- content: Full blog post content as HTML that can be converted to rich text. Use proper HTML formatting with paragraphs (<p>), headings (<h2>, <h3>), lists (<ul>, <ol>), and emphasis (<strong>, <em>). The content should be substantial (600-1200 words).
+- content: Full blog post content as HTML that can be converted to rich text. Use semantic HTML with proper structure: paragraphs (<p>), headings (<h2>, <h3>), lists (<ul>, <ol>, <li>), emphasis (<strong>, <em>), and links (<a href="...">). Ensure all HTML tags are properly closed and nested. The content should be substantial (600-1200 words).
 - metaTitle: SEO meta title (50-60 characters)
 - metaDescription: SEO meta description (150-160 characters)
 - tags: Array of 3-5 relevant tags for the post
@@ -152,7 +160,7 @@ Description: ${description}
 
 Please generate a help article with the following structure:
 - title: Clear, descriptive help article title
-- content: Full help article content as HTML that can be converted to rich text. Use proper HTML formatting with paragraphs, headings, lists, and code blocks if needed. The content should be clear and instructional (400-800 words).
+- content: Full help article content as HTML that can be converted to rich text. Use semantic HTML with proper structure: paragraphs (<p>), headings (<h2>, <h3>), lists (<ul>, <ol>, <li>), code blocks (<code>, <pre>), and links (<a href="...">). Ensure all HTML tags are properly closed and nested. The content should be clear and instructional (400-800 words).
 - category: One of: "getting-started", "features", "troubleshooting", "account"
 - searchKeywords: Array of 3-5 relevant search keywords
 
@@ -175,7 +183,7 @@ Description: ${description}
 
 Please generate an FAQ with the following structure:
 - question: A clear, concise question that users might ask
-- answer: A helpful answer as HTML that can be converted to rich text. Use proper HTML formatting. Keep the answer concise but informative (100-300 words).
+- answer: A helpful answer as HTML that can be converted to rich text. Use semantic HTML with proper structure: paragraphs (<p>), lists (<ul>, <ol>, <li>), emphasis (<strong>, <em>), and links (<a href="...">) if relevant. Ensure all HTML tags are properly closed and nested. Keep the answer concise but informative (100-300 words).
 - category: One of: "general", "billing", "technical", "features"
 
 Return your response as JSON in this exact format:
@@ -196,7 +204,7 @@ Description: ${description}
 
 Please generate an email with the following structure:
 - subject: Compelling email subject line (50-60 characters)
-- body: Email body content as HTML that can be converted to rich text. Use proper HTML formatting with paragraphs and formatting. The email should be engaging and action-oriented (200-500 words).
+- body: Email body content as HTML that can be converted to rich text. Use semantic HTML with proper structure: paragraphs (<p>), headings (<h2>, <h3>) if needed, lists (<ul>, <ol>, <li>), emphasis (<strong>, <em>), and links (<a href="...">). Ensure all HTML tags are properly closed and nested. The email should be engaging and action-oriented (200-500 words).
 - emailType: One of: "onboarding", "weekly-status"
 
 Return your response as JSON in this exact format:
@@ -215,34 +223,70 @@ Return your response as JSON in this exact format:
 /**
  * Convert HTML string to Lexical rich text format
  *
- * This is a simplified conversion. In production, you'd use a proper HTML-to-Lexical converter.
- * For now, we'll create a basic Lexical structure.
+ * Uses Lexical's official HTML converter to properly parse HTML and preserve
+ * formatting including headings, lists, links, code blocks, and text formatting.
  */
 function convertToLexicalRichText(html: string): any {
-  // Basic Lexical root structure
-  // This is a simplified version - in production, use @lexical/html or similar
+  // Handle empty or invalid HTML
+  if (!html || typeof html !== 'string' || html.trim().length === 0) {
+    return createEmptyLexicalState()
+  }
+
+  try {
+    // Create a headless Lexical editor with nodes that match Payload's default configuration
+    const editor = createHeadlessEditor({
+      nodes: [
+        HeadingNode,
+        ListNode,
+        ListItemNode,
+        QuoteNode,
+        LinkNode,
+        CodeNode,
+        CodeHighlightNode,
+      ],
+      onError: (error: Error) => {
+        console.error('Lexical editor error:', error)
+      },
+    })
+
+    // Parse HTML string into DOM
+    const dom = new JSDOM(html)
+    const document = dom.window.document
+
+    // Generate Lexical nodes from DOM
+    editor.update(
+      () => {
+        const root = $getRoot()
+        root.clear()
+
+        // Generate nodes from the HTML DOM
+        const nodes = $generateNodesFromDOM(editor, document)
+
+        // Append nodes to the root
+        root.append(...nodes)
+      },
+      { discrete: true },
+    )
+
+    // Get the editor state as JSON (this is what Payload expects)
+    const editorState = editor.getEditorState()
+    const serializedState = editorState.toJSON()
+
+    return serializedState
+  } catch (error) {
+    console.error('Error converting HTML to Lexical format:', error)
+    // Fallback to basic structure if conversion fails
+    return createBasicLexicalState(html)
+  }
+}
+
+/**
+ * Create an empty Lexical editor state
+ */
+function createEmptyLexicalState(): any {
   return {
     root: {
-      children: [
-        {
-          children: [
-            {
-              detail: 0,
-              format: 0,
-              mode: 'normal',
-              style: '',
-              text: stripHtmlTags(html),
-              type: 'text',
-              version: 1,
-            },
-          ],
-          direction: 'ltr',
-          format: '',
-          indent: 0,
-          type: 'paragraph',
-          version: 1,
-        },
-      ],
+      children: [],
       direction: 'ltr',
       format: '',
       indent: 0,
@@ -253,12 +297,53 @@ function convertToLexicalRichText(html: string): any {
 }
 
 /**
- * Strip HTML tags (basic implementation)
- * In production, use a proper HTML parser
+ * Create a basic Lexical state as fallback when HTML parsing fails
+ * This preserves the text content even if formatting is lost
  */
-function stripHtmlTags(html: string): string {
-  return html
+function createBasicLexicalState(html: string): any {
+  // Strip HTML tags but preserve text content
+  const textContent = html
     .replace(/<[^>]*>/g, '')
     .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
     .trim()
+
+  if (!textContent) {
+    return createEmptyLexicalState()
+  }
+
+  // Split by line breaks and create paragraphs
+  const paragraphs = textContent.split(/\n+/).filter((p) => p.trim().length > 0)
+
+  return {
+    root: {
+      children: paragraphs.map((text) => ({
+        children: [
+          {
+            detail: 0,
+            format: 0,
+            mode: 'normal',
+            style: '',
+            text: text.trim(),
+            type: 'text',
+            version: 1,
+          },
+        ],
+        direction: 'ltr',
+        format: '',
+        indent: 0,
+        type: 'paragraph',
+        version: 1,
+      })),
+      direction: 'ltr',
+      format: '',
+      indent: 0,
+      type: 'root',
+      version: 1,
+    },
+  }
 }
