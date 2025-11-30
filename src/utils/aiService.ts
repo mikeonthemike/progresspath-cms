@@ -259,8 +259,8 @@ function convertToLexicalRichText(html: string): any {
         const root = $getRoot()
         root.clear()
 
-        // Generate nodes from the HTML DOM
-        const nodes = $generateNodesFromDOM(editor, document)
+        // Generate nodes from the HTML DOM body (not the full document to avoid wrapper elements)
+        const nodes = $generateNodesFromDOM(editor, document.body)
 
         // Append nodes to the root
         root.append(...nodes)
@@ -302,10 +302,11 @@ function createEmptyLexicalState(): any {
  */
 function createBasicLexicalState(html: string): any {
   // Strip HTML tags but preserve text content
+  // Note: Replace &amp; first to avoid creating new entity patterns (e.g., &amp;nbsp; -> &nbsp;)
   const textContent = html
     .replace(/<[^>]*>/g, '')
-    .replace(/&nbsp;/g, ' ')
     .replace(/&amp;/g, '&')
+    .replace(/&nbsp;/g, ' ')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
