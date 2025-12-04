@@ -7,8 +7,22 @@
 
 import { Resend } from 'resend'
 
-// Initialize Resend client
-const resend = new Resend(process.env.RESEND_API_KEY)
+// Lazily instantiate Resend so builds without RESEND_API_KEY do not crash
+let resendClient: Resend | null = null
+
+function getResendClient(): Resend {
+  const apiKey = process.env.RESEND_API_KEY
+
+  if (!apiKey) {
+    throw new Error('RESEND_API_KEY environment variable is not set')
+  }
+
+  if (!resendClient) {
+    resendClient = new Resend(apiKey)
+  }
+
+  return resendClient
+}
 
 export interface NewsletterEmailData {
   subject: string
@@ -42,10 +56,6 @@ export async function sendNewsletterEmail(
   to?: string[]
 ): Promise<EmailResult> {
   try {
-    if (!process.env.RESEND_API_KEY) {
-      throw new Error('RESEND_API_KEY environment variable is not set')
-    }
-
     // Default newsletter list from environment or use provided recipients
     const recipients = to || getNewsletterRecipients()
 
@@ -54,7 +64,7 @@ export async function sendNewsletterEmail(
     }
 
     // Send email via Resend
-    const { data, error } = await resend.emails.send({
+    const { data, error } = await getResendClient().emails.send({
       from: process.env.RESEND_FROM_EMAIL || 'newsletter@progresspath.io',
       to: recipients,
       subject: emailData.subject,
@@ -132,10 +142,6 @@ export async function sendTransactionalEmail(
   to?: string[]
 ): Promise<EmailResult> {
   try {
-    if (!process.env.RESEND_API_KEY) {
-      throw new Error('RESEND_API_KEY environment variable is not set')
-    }
-
     // Determine recipients based on emailType or use provided recipients
     const recipients = to || getTransactionalRecipients(emailData.emailType, emailData.recipientFilter)
 
@@ -147,7 +153,7 @@ export async function sendTransactionalEmail(
     const fromEmail = getTransactionalFromEmail(emailData.emailType)
 
     // Send email via Resend
-    const { data, error } = await resend.emails.send({
+    const { data, error } = await getResendClient().emails.send({
       from: fromEmail,
       to: recipients,
       subject: emailData.subject,

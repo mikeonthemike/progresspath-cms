@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server'
 import { getPayloadInstance } from '@/utils/payloadInstance'
-import { sql } from 'drizzle-orm'
 
 export async function GET() {
   const startTime = Date.now()
@@ -36,9 +35,9 @@ export async function GET() {
     // Try a very simple direct database query instead of going through Payload's ORM
     // This avoids the complex join query that's timing out
     const db = payload.db
-    // Use Drizzle's tagged template helper to avoid driver-specific SQL APIs
+    // Run a lightweight SQL probe via Drizzle to avoid ORM overhead
     const simpleQuery = await db.drizzle.execute(
-      sql`SELECT 1 as test, NOW() as server_time, current_database() as db_name, current_schema() as schema_name`,
+      'SELECT 1 as test, NOW() as server_time, current_database() as db_name, current_schema() as schema_name',
     )
 
     const row = simpleQuery.rows[0] as {
