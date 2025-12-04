@@ -18,6 +18,22 @@ import { Email } from './collections/Email'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+// Debug logging for production database connection
+if (process.env.VERCEL || process.env.NODE_ENV === 'production') {
+  const dbUri = process.env.DATABASE_URI || ''
+  console.log('[DB Config Debug]', {
+    hasUri: !!dbUri,
+    uriLength: dbUri.length,
+    port: dbUri.match(/:(\d+)\//)?.[1],
+    host: dbUri.match(/@([^:]+):/)?.[1],
+    hasPgbouncer: dbUri.includes('pgbouncer=true'),
+    hasSearchPath: dbUri.includes('search_path=cms'),
+    startsWithPostgres: dbUri.startsWith('postgresql://'),
+    // Log first 50 chars for verification (without exposing password)
+    uriPreview: dbUri.substring(0, 50) + '...',
+  })
+}
+
 export default buildConfig({
   admin: {
     user: Users.slug,
@@ -60,10 +76,8 @@ export default buildConfig({
         process.env.VERCEL || process.env.NODE_ENV === 'production'
           ? { rejectUnauthorized: false }
           : false,
-      // Additional connection parameters for Supabase pooler
-      // These help maintain stable connections in serverless environments
-      keepAlive: true,
-      keepAliveInitialDelayMillis: 10000,
+      // Note: keepAlive is handled via connection string parameters, not pool config
+      // Add to DATABASE_URI: &keepalives=1&keepalives_idle=30&keepalives_interval=10&keepalives_count=3
       // Note: For schema separation, ensure DATABASE_URI includes ?search_path=cms
       // LOCAL: Use direct connection (port 5432)
       //   Example: postgresql://user:pass@db.xxx.supabase.co:5432/postgres?search_path=cms
