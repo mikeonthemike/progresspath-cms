@@ -35,8 +35,9 @@ export async function GET() {
     // Try a very simple direct database query instead of going through Payload's ORM
     // This avoids the complex join query that's timing out
     const db = payload.db
+    // Run a lightweight SQL probe via Drizzle to avoid ORM overhead
     const simpleQuery = await db.drizzle.execute(
-      db.drizzle.sql`SELECT 1 as test, NOW() as server_time, current_database() as db_name, current_schema() as schema_name`
+      'SELECT 1 as test, NOW() as server_time, current_database() as db_name, current_schema() as schema_name',
     )
 
     const row = simpleQuery.rows[0] as {
