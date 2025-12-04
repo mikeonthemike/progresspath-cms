@@ -42,9 +42,16 @@ export default buildConfig({
           (process.env.VERCEL || process.env.NODE_ENV === 'production' ? '1' : '10'),
         10,
       ),
-      idleTimeoutMillis: 10000, // Close idle clients after 10 seconds
+      // For serverless: Keep connections alive longer to avoid reconnection overhead
+      // Increase idle timeout to prevent premature connection closure by Supabase pooler
+      idleTimeoutMillis:
+        process.env.VERCEL || process.env.NODE_ENV === 'production'
+          ? 30000 // 30 seconds for production (prevents premature closure)
+          : 10000, // 10 seconds for local
       connectionTimeoutMillis:
         process.env.VERCEL || process.env.NODE_ENV === 'production' ? 60000 : 30000, // Longer timeout for serverless
+      // Keep at least 0 connections alive in the pool (0 for serverless to allow clean shutdown)
+      min: process.env.VERCEL || process.env.NODE_ENV === 'production' ? 0 : 2,
       // Allow pool to create connections immediately on startup
       allowExitOnIdle: false,
       // SSL configuration for Supabase
@@ -53,6 +60,10 @@ export default buildConfig({
         process.env.VERCEL || process.env.NODE_ENV === 'production'
           ? { rejectUnauthorized: false }
           : false,
+      // Additional connection parameters for Supabase pooler
+      // These help maintain stable connections in serverless environments
+      keepAlive: true,
+      keepAliveInitialDelayMillis: 10000,
       // Note: For schema separation, ensure DATABASE_URI includes ?search_path=cms
       // LOCAL: Use direct connection (port 5432)
       //   Example: postgresql://user:pass@db.xxx.supabase.co:5432/postgres?search_path=cms
