@@ -65,7 +65,7 @@ export default buildConfig({
           ? 30000 // 30 seconds for production (prevents premature closure)
           : 10000, // 10 seconds for local
       connectionTimeoutMillis:
-        process.env.VERCEL || process.env.NODE_ENV === 'production' ? 60000 : 30000, // Longer timeout for serverless
+        process.env.VERCEL || process.env.NODE_ENV === 'production' ? 120000 : 30000, // 2 minutes for serverless (allows time for pool reconnection)
       // Keep at least 0 connections alive in the pool (0 for serverless to allow clean shutdown)
       min: process.env.VERCEL || process.env.NODE_ENV === 'production' ? 0 : 2,
       // Allow pool to create connections immediately on startup
