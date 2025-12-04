@@ -32,20 +32,28 @@ export async function GET() {
     const payload = await getPayloadInstance()
     const connectTime = Date.now() - startTime
 
-    // Try a simple query - count users (this will test the database connection)
-    const usersResult = await payload.find({
-      collection: 'users',
-      limit: 0, // Just get count
-      where: {},
-    })
+    // Try a very simple direct database query instead of going through Payload's ORM
+    // This avoids the complex join query that's timing out
+    const db = payload.db
+    const simpleQuery = await db.drizzle.execute(
+      db.drizzle.sql`SELECT 1 as test, NOW() as server_time, current_database() as db_name, current_schema() as schema_name`
+    )
+
+    const row = simpleQuery.rows[0] as {
+      test: number
+      server_time: Date
+      db_name: string
+      schema_name: string
+    }
 
     return NextResponse.json({
       success: true,
       connectTimeMs: connectTime,
-      database: 'connected',
-      schema: 'cms',
-      testQuery: 'users count',
-      totalUsers: usersResult.totalDocs,
+      queryTimeMs: Date.now() - startTime - connectTime,
+      database: row.db_name,
+      schema: row.schema_name,
+      serverTime: row.server_time,
+      testValue: row.test,
       environment: process.env.VERCEL ? 'production' : 'local',
     })
   } catch (error) {
