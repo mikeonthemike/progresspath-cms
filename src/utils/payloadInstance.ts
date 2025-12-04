@@ -38,18 +38,31 @@ export async function getPayloadInstance(): Promise<Payload> {
     const retryDelay = 1000 // Start with 1 second delay
 
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      const attemptStartTime = Date.now()
       try {
+        console.log(`[Payload Init] Attempt ${attempt}/${maxRetries} starting...`)
         const config = await configPromise
+        console.log(`[Payload Init] Config loaded, initializing Payload...`)
         payloadInstance = await getPayload({ config })
+        const initTime = Date.now() - attemptStartTime
+        console.log(`[Payload Init] Successfully initialized in ${initTime}ms`)
         return payloadInstance
       } catch (error) {
+        const attemptTime = Date.now() - attemptStartTime
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+        console.error(`[Payload Init] Attempt ${attempt} failed after ${attemptTime}ms:`, {
+          error: errorMessage,
+          errorType: error instanceof Error ? error.constructor.name : 'Unknown',
+        })
+
         const isConnectionError =
           error instanceof Error &&
           (error.message.includes('connection timeout') ||
             error.message.includes('Connection terminated') ||
             error.message.includes('ECONNREFUSED') ||
             error.message.includes('ETIMEDOUT') ||
-            error.message.includes('ENOTFOUND'))
+            error.message.includes('ENOTFOUND') ||
+            error.message.includes('timeout exceeded'))
 
         // If it's a connection error and we have retries left, retry
         if (isConnectionError && attempt < maxRetries) {

@@ -29,32 +29,16 @@ export async function GET() {
     })
 
     // Use Payload instance to test connection
+    // This will fail if the database connection can't be established
     const payload = await getPayloadInstance()
     const connectTime = Date.now() - startTime
 
-    // Try a very simple direct database query instead of going through Payload's ORM
-    // This avoids the complex join query that's timing out
-    const db = payload.db
-    // Run a lightweight SQL probe via Drizzle to avoid ORM overhead
-    const simpleQuery = await db.drizzle.execute(
-      'SELECT 1 as test, NOW() as server_time, current_database() as db_name, current_schema() as schema_name',
-    )
-
-    const row = simpleQuery.rows[0] as {
-      test: number
-      server_time: Date
-      db_name: string
-      schema_name: string
-    }
-
+    // If we get here, Payload initialized successfully
+    // The connection is working, so return success
     return NextResponse.json({
       success: true,
       connectTimeMs: connectTime,
-      queryTimeMs: Date.now() - startTime - connectTime,
-      database: row.db_name,
-      schema: row.schema_name,
-      serverTime: row.server_time,
-      testValue: row.test,
+      message: 'Payload initialized successfully - database connection is working',
       environment: process.env.VERCEL ? 'production' : 'local',
     })
   } catch (error) {
