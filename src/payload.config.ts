@@ -55,7 +55,7 @@ export default buildConfig({
       // For serverless (Vercel): Use transaction pooler (port 6543), max should be 1
       max: parseInt(
         process.env.DB_POOL_MAX ||
-          (process.env.VERCEL || process.env.NODE_ENV === 'production' ? '1' : '10'),
+          (process.env.VERCEL || process.env.NODE_ENV === 'production' ? '2' : '10'),
         10,
       ),
       // For serverless: Keep connections alive longer to avoid reconnection overhead
@@ -66,8 +66,8 @@ export default buildConfig({
           : 10000, // 10 seconds for local
       connectionTimeoutMillis:
         process.env.VERCEL || process.env.NODE_ENV === 'production' ? 120000 : 30000, // 2 minutes for serverless (allows time for pool reconnection)
-      // Keep at least 0 connections alive in the pool (0 for serverless to allow clean shutdown)
-      min: process.env.VERCEL || process.env.NODE_ENV === 'production' ? 0 : 2,
+      // Keep at least 1 connection alive in the pool for serverless (helps with connection acquisition)
+      min: process.env.VERCEL || process.env.NODE_ENV === 'production' ? 1 : 2,
       // Allow pool to create connections immediately on startup
       allowExitOnIdle: false,
       // SSL configuration for Supabase
